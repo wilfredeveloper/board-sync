@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Board Sync item",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "ownerBot",
+    "collaboratorBots",
+    "status",
+    "priority",
+    "deadline",
+    "summary",
+    "nextStep",
+    "links",
+    "createdAt",
+    "updatedAt",
+    "history"
+  ],
+  "properties": {
+    "id": { "$ref": "#/definitions/slug" },
+    "title": { "$ref": "#/definitions/nonEmptyText" },
+    "ownerBot": { "$ref": "#/definitions/slug" },
+    "collaboratorBots": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/definitions/slug" }
+    },
+    "status": { "enum": ["pending", "waiting-on-you", "in-progress", "done"] },
+    "priority": { "enum": ["urgent", "high", "normal", "low"] },
+    "deadline": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/definitions/date" }, { "$ref": "#/definitions/dateTime" }]
+    },
+    "summary": { "$ref": "#/definitions/nonEmptyText" },
+    "nextStep": { "$ref": "#/definitions/nonEmptyText" },
+    "links": { "type": "array", "items": { "$ref": "#/definitions/link" } },
+    "createdAt": { "$ref": "#/definitions/dateOrDateTime" },
+    "updatedAt": { "$ref": "#/definitions/dateOrDateTime" },
+    "history": { "type": "array", "items": { "$ref": "#/definitions/historyEntry" } },
+    "position": { "type": "integer", "minimum": 0 }
+  },
+  "definitions": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "dateTime": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "dateOrDateTime": { "oneOf": [{ "$ref": "#/definitions/date" }, { "$ref": "#/definitions/dateTime" }] },
+    "nonEmptyText": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "url"],
+      "properties": {
+        "label": { "$ref": "#/definitions/nonEmptyText" },
+        "url": { "type": "string", "pattern": "^https?://\\S+$" }
+      }
+    },
+    "historyEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "by", "note"],
+      "properties": {
+        "at": { "$ref": "#/definitions/dateOrDateTime" },
+        "by": { "$ref": "#/definitions/slug" },
+        "note": { "$ref": "#/definitions/nonEmptyText" }
+      }
+    }
+  }
+}

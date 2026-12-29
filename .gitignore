@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+data/local/
+.board-sync/
+.DS_Store
+board.json
+sync.json
+secrets.json
+flags.json
+server.pid
+board.lock
+config.json
